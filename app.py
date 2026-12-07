@@ -3,7 +3,7 @@ import json
 import numpy as np
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
-from scipy.signal import butter, filtfilt
+from scipy.signal import butter, filtfilt, find_peaks
 
 st.set_page_config(page_title="Tymewear Data Viewer", layout="wide")
 st.title("Tymewear IMU & Chest Data")
@@ -72,6 +72,46 @@ if uploaded_file is not None:
         fig.update_xaxes(title_text="<b>Time (seconds)</b>", row=4, col=1)
 
         st.plotly_chart(fig, use_container_width=True, theme=None)
+        analyse_lrc = st.button("Analyse LRC")
+     
+        lowcut=0.01
+        highcut=70
+        order=4
+        sos=sp.signal.butter(order, highcut/125,"bandpass",output="sos",fs=freq)
+        # Generate initial conditions
+        zi = sp.signal.sosfilt_zi(sos)
+        filtered, _ = sp.signal.sosfilt(sos, Signalc, zi=zi*Signalc[0])
+        if analyse_lrc:
+        
+            peak_idx, peak_props = find_peaks(
+                -ax_f,
+                distance=25,
+                prominence=1500
+            )
+        
+            peak_times = peak_idx / 125.0
+        
+            breathing_at_peaks = np.interp(
+                peak_times,
+                time_chest,
+                c
+            )
+        
+            fig.add_trace(
+                go.Scatter(
+                    x=peak_times,
+                    y=breathing_at_peaks,
+                    mode='markers',
+                    marker=dict(
+                        color='red',
+                        size=10
+                    ),
+                    name='LRC Peaks'
+                ),
+                row=4,
+                col=1
+            )
+        
 
     except Exception as e:
         st.error("Error processing the JSON file. Please ensure it is a valid Tymewear export.")
