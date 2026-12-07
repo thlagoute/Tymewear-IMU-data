@@ -80,7 +80,7 @@ if uploaded_file is not None:
         sos=sp.signal.butter(order, highcut/125,"bandpass",output="sos",fs=freq)
         # Generate initial conditions
         zi = sp.signal.sosfilt_zi(sos)
-        filtered, _ = sp.signal.sosfilt(sos, Signalc, zi=zi*Signalc[0])
+        filtered, _ = sp.signal.sosfilt(sos, ax, zi=zi*ax[0])
         if analyse_lrc:
         
             peak_idx, peak_props = find_peaks(
