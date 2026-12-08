@@ -38,7 +38,7 @@ with st.sidebar.expander("Signal Processing", expanded=False):
 
     peak_axis = st.selectbox(
         "Peak Detection Axis",
-        ["X", "Y", "Z"],
+        ["-X (Running)", "X", "Y", "-Z (Skierg)", "Z"],
         index=0
     )
 
@@ -139,7 +139,11 @@ if uploaded_file is not None:
         # CHOOSE PEAK DETECTION AXIS
         # --------------------------------------------------
 
-        if peak_axis == "X":
+        if peak_axis == "-X (Running)":
+            detection_signal = ax_f
+            peak_row = 1
+
+        elif peak_axis == "X":
             detection_signal = ax_f
             peak_row = 1
 
@@ -147,7 +151,11 @@ if uploaded_file is not None:
             detection_signal = ay_f
             peak_row = 2
 
-        else:
+        elif peak_axis == "-Z (Skierg)":
+            detection_signal = az_f
+            peak_row = 3
+
+        else:  # Z
             detection_signal = az_f
             peak_row = 3
 
@@ -218,11 +226,18 @@ if uploaded_file is not None:
 
         if st.button("Analyse LRC"):
 
-            peak_idx, peak_properties = find_peaks(
-                -detection_signal,
-                distance=peak_distance,
-                prominence=peak_prominence
-            )
+            if peak_axis == "X" or peak_axis == "Y" or peak_axis == "Z":
+                peak_idx, peak_properties = find_peaks(
+                    detection_signal,
+                    distance=peak_distance,
+                    prominence=peak_prominence
+                )
+            else:  
+                peak_idx, peak_properties = find_peaks(
+                    -detection_signal,
+                    distance=peak_distance,
+                    prominence=peak_prominence
+                )
 
             peak_times = peak_idx / imu_fs
 
