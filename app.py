@@ -400,12 +400,16 @@ if uploaded_file is not None:
         dy = np.diff(ay_seg)
         dz = np.diff(az_seg)
         acc_mag = np.sqrt(ax_f**2 + ay_f**2 + az_f**2)
+        duration = end_time - start_time
 
         player_load = np.sum(acc_mag) / 125
+        pl_per_sec = PL / duration
+        pl_per_min = pl_per_sec * 60
+        
 
         st.metric(
             "Player Load",
-            f"{player_load:.1f}"
+            f"{pl_per_min:.1f}"
         )
 
 
