@@ -371,6 +371,12 @@ if uploaded_file is not None:
 
         st.subheader("Player Load Analysis")
 
+        display_mode = st.radio(
+            "Display",
+            ["Total", "Per second", "Per minute"],
+            horizontal=True
+        )
+
         col1, col2 = st.columns(2)
 
         with col1:
@@ -399,17 +405,28 @@ if uploaded_file is not None:
         dx = np.diff(ax_seg)
         dy = np.diff(ay_seg)
         dz = np.diff(az_seg)
-        acc_mag = np.sqrt(ax_f**2 + ay_f**2 + az_f**2)
+        acc_mag = np.sqrt(dx**2 + dy**2 + dz**2)/100
         duration = end_time - start_time
 
         player_load = np.sum(acc_mag) / 125
-        pl_per_sec = PL / duration
+        pl_per_sec = player_load / duration
         pl_per_min = pl_per_sec * 60
         
+        if display_mode == "Total":
+            value = player_load
+            unit = "AU"
+
+        elif display_mode == "Per second":
+            value = pl_per_sec
+            unit = "AU/s"
+
+        else:  # Per minute
+            value = pl_per_min
+            unit = "AU/min"
 
         st.metric(
             "Player Load",
-            f"{pl_per_min:.1f}"
+            f"{value:.1f} {unit}"
         )
 
 
